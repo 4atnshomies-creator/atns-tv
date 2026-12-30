@@ -7,6 +7,14 @@ ATN's TV is not affiliated with Plex, Jellyfin, or any streaming service.
 Users are responsible for any sources they add themselves.
 
 
+## Screenshots
+
+![Live TV guide](screenshots/tv-guide.png)
+
+![Movies](screenshots/movies.png)
+
+![Settings](screenshots/settings.png)
+
 ## Support
 
 If ATN's TV is useful to you, you can support its development here: https://ko-fi.com/4atnshomies
