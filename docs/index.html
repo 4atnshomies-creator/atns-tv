@@ -1366,7 +1366,7 @@ function renderM3uBox(){
   const box=$id("m3ubox");if(!box)return;
   const profiles=[{name:"ATN TV (built-in)",url:""},{name:"Public Tuners (iptv-org)",
     url:"https://iptv-org.github.io/iptv/countries/us.m3u"},
-    {name:"Free Services (Pluto & more)",
+    {name:"Publicly Available Services (Pluto & more)",
      url:"https://iptv-org.github.io/iptv/index.m3u"},...S.m3uProfiles];
   box.innerHTML="";
   profiles.forEach((pr,i)=>{
@@ -1393,8 +1393,8 @@ function parseM3u(txt,tag){
   });
   return parsed.filter(c=>c.name&&c.streamUrl);
 }
-/* Backup live TV: the same free public sources the ATN's TV app ships
-   (M3uProfiles.java: "Public Tuners" + the four "Free Services" lists),
+/* Backup live TV: the same public domain and publicly available TV sources the ATN's TV app ships
+   (M3uProfiles.java: "Public Tuners" + the four "Publicly Available Services" lists),
    fetched straight from their public hosts. Used automatically when
    the home server can't be reached; clearly labelled in the UI. The
    playlists are used in memory only — nothing here is cached, and no
@@ -1415,7 +1415,7 @@ function showBackupNote(on){
       const g = document.getElementById("guide");
       if (g) g.insertBefore(n, g.firstChild);
     }
-    n.textContent = "\u{1F4E1} Backup channels: your home server is unreachable, so this list comes from the free public sources built into the ATN's TV app (Public Tuners / Free Services). Your own channels and guide come back automatically when the server does.";
+    n.textContent = "\u{1F4E1} Backup channels: your home server is unreachable, so this list comes from the public domain and publicly available TV sources built into the ATN's TV app (Public Tuners / Publicly Available Services). Your own channels and guide come back automatically when the server does.";
     n.style.display = "block";
   } else if (n) { n.style.display = "none"; }
 }
