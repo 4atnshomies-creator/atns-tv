@@ -1,6 +1,6 @@
 # ATN's TV
 
-ATN's TV — a TV app for your own Plex/Jellyfin libraries and free, legal live TV sources.
+ATN's TV is an all-in-one media hub application for Android TV and Fire TV — with Plex and Jellyfin integration, Spotify integration, live TV tuner integration, and more.
 
 ATN's TV is not affiliated with Plex, Jellyfin, or any streaming service.
 
@@ -20,7 +20,7 @@ If ATN's TV is useful to you, you can support its development here: https://ko-f
 
 ## Adding your own playlist (M3U)
 
-ATN's TV comes with two built-in channel sources — **Public Tuners** (iptv-org US channels, the default) and **Free Services** (Samsung TV Plus, Xumo, Roku and Plex Free). You can also add your own M3U playlist:
+ATN's TV comes with two built-in channel sources — **Public Tuners** (iptv-org US channels, the default) and **Publicly Available Services** (Samsung TV Plus, Xumo, Roku and Plex Free). You can also add your own M3U playlist:
 
 1. Open **Settings → Logins/Servers** and scroll to **M3U Profiles**.
 2. Choose **Add M3U profile**.
