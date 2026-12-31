@@ -173,10 +173,10 @@ const video = $("video");
    copy's own static files. */
 const HOME_ORIGIN = "https://atainjonestv.duckdns.org";
 /* The home site's version marker is the cache name in its sw.js
-   ("atn-tv-shell-vN"); this copy was built against v5. The check-in
+   ("atn-tv-shell-vN"); this copy was built against v6. The check-in
    script at the bottom compares and offers a self-update from GitHub
    when the home site reports newer. */
-const HOME_SW_MARKER = 5;
+const HOME_SW_MARKER = 6;
 let homeUp = null;      // null = not checked yet, true/false after checks
 let backupAuto = false; // true while the automatic backup channels show
 function homeUrl(p){ return HOME_ORIGIN + p; }
