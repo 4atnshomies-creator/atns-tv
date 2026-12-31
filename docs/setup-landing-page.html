@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATN's TV — Device Setup</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#040918; color:#dbe7f7; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { font-size: 26px; margin: 0 0 6px; color:#fff; }
+  .sub { color:#8fa8c8; margin: 0 0 28px; line-height: 1.45; }
+  .btn { display:block; width:100%; box-sizing:border-box; text-align:center; text-decoration:none;
+         padding:16px 18px; border-radius:12px; font-size:17px; font-weight:600; margin:0 0 14px; border:1px solid #33507e; }
+  .btn-app { background:#1d4e89; color:#fff; }
+  .btn-web { background:#0a1738; color:#bcd4f5; }
+  .btn:active { filter: brightness(1.25); }
+  .note { color:#8fa8c8; font-size:14px; line-height:1.5; }
+  .warn { background:#241a04; border:1px solid #6b5518; color:#f3d98b; border-radius:10px; padding:12px 14px; font-size:14px; line-height:1.5; margin:22px 0; }
+  #browserBox { display:none; margin-top:6px; }
+  textarea { width:100%; box-sizing:border-box; background:#0a1738; color:#dbe7f7; border:1px solid #33507e;
+             border-radius:10px; padding:10px; font-size:12px; word-break:break-all; }
+  .small { font-size:13px; }
+  a.inline { color:#59b7ff; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>ATN's TV — Device Setup</h1>
+  <p class="sub">You scanned a setup code from another device. It carries that device's
+     ATN's TV settings so this device can copy them. How would you like to continue?</p>
+
+  <a class="btn btn-app" id="appBtn" href="#">📱 Open in the app</a>
+  <button class="btn btn-web" id="webBtn" type="button">🌐 Continue in browser</button>
+
+  <div id="browserBox">
+    <p class="note">In the browser you can open the
+      <a class="inline" href="./">ATN's TV web app</a>, then go to
+      <b>Settings → QR Setup → “Paste setup link to import”</b> and paste this link:</p>
+    <textarea id="linkBox" rows="5" readonly></textarea>
+    <p><button class="btn btn-web" id="copyBtn" type="button">Copy setup link</button></p>
+  </div>
+
+  <div class="warn">⚠️ This setup link contains the other device's sign-in tokens.
+    Only use it on your own devices, and don't share the link or the QR code with anyone else.</div>
+
+  <p class="note small">Don't have the app on this device yet?
+    <a class="inline" href="https://github.com/4atnshomies-creator/atns-tv/releases">Download ATN's TV</a>,
+    then scan the code again and choose “Open in the app”.</p>
+  <p class="note small" id="noPayload" style="display:none">No setup data was found in this link,
+    so there is nothing to import. Open the <a class="inline" href="./">ATN's TV web app</a> instead.</p>
+</div>
+<script>
+  (function () {
+    function payload() {
+      var h = location.hash || "";
+      var m = h.match(/[#&]d=([^&]+)/);
+      if (m) return m[1];
+      var q = location.search || "";
+      var m2 = q.match(/[?&]d=([^&]+)/);
+      return m2 ? m2[1] : "";
+    }
+    var d = payload();
+    var deep = d ? ("atn-tv://setup?d=" + d) : "";
+    var appBtn = document.getElementById("appBtn");
+    var webBtn = document.getElementById("webBtn");
+    var box = document.getElementById("browserBox");
+    var linkBox = document.getElementById("linkBox");
+    if (!d) {
+      appBtn.style.display = "none";
+      webBtn.style.display = "none";
+      document.getElementById("noPayload").style.display = "block";
+      return;
+    }
+    appBtn.setAttribute("href", deep);
+    linkBox.value = deep;
+    webBtn.addEventListener("click", function () {
+      box.style.display = "block";
+      box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    document.getElementById("copyBtn").addEventListener("click", function () {
+      linkBox.select();
+      var done = function () { document.getElementById("copyBtn").textContent = "Copied ✓"; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(deep).then(done, function () { document.execCommand("copy"); done(); });
+      } else { document.execCommand("copy"); done(); }
+    });
+  })();
+</script>
+</body>
+</html>
