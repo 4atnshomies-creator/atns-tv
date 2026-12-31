@@ -69,7 +69,7 @@ home address written in full.
 | Feature | Behaviour |
 |---|---|
 | Site itself | Loads fully from the device cache — no home server needed |
-| Live TV | Switches automatically to **Backup channels**: the same free public sources the ATN's TV app ships (Public Tuners + Samsung TV Plus, Xumo, Roku, Plex Free lists from iptv-org), fetched directly from their public hosts and clearly labelled “Backup channels — home server offline”. No guide info for these. When the server returns, Atian's own channels come back automatically |
+| Live TV | Switches automatically to **Backup channels**: the same public domain and publicly available TV sources the ATN's TV app ships (Public Tuners + Samsung TV Plus, Xumo, Roku, Plex Free lists from iptv-org), fetched directly from their public hosts and clearly labelled “Backup channels — home server offline”. No guide info for these. When the server returns, Atian's own channels come back automatically |
 | Plex | **Works.** Sign-in is the visitor's own plex.tv PIN flow; the token lives only in that browser's localStorage and the server is found through Plex's own remote discovery — the home website is never involved |
 | Jellyfin / Emby | **Unavailable** — they live on the home server itself. The site says so instead of spinning (Emby is reached through the same Jellyfin-style sign-in the app uses) |
 | Seerr (Request) | Unavailable for the same reason (it also lives at home) |
