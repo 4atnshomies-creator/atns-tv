@@ -55,10 +55,10 @@
     function payload() {
       var h = location.hash || "";
       var m = h.match(/[#&]d=([^&]+)/);
-      if (m) return m[1];
-      var q = location.search || "";
-      var m2 = q.match(/[?&]d=([^&]+)/);
-      return m2 ? m2[1] : "";
+      return m ? m[1] : "";
+      
+      
+      
     }
     var d = payload();
     var deep = d ? ("atn-tv://setup?d=" + d) : "";
