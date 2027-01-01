@@ -7,17 +7,23 @@ its own. It only checks in with the home website
 (`https://atainjonestv.duckdns.org`) for live TV data and to see whether
 a newer version of the site exists.
 
-This is the same site as the one on the home server — same sections
-(Home, Search, TV, Movies, Shows, Recordings, Saved, Request, Music,
-Browser, Downloads, Settings), same five themes, same PS5/gamepad
-controller support — adapted so nothing depends on the home server's
-Python backend for the page itself.
+This copy mirrors the ATN's TV app at v1.0 — the app is the source of
+truth and the website follows it, never the reverse. It has the same
+sections as the app (Home, Search, TV, Favorites, Movies, Shows,
+Recordings (Experimental), Request, Music, Browser, Downloads,
+Settings) and five of the app's themes (the app itself has 14 presets,
+including Blood Web), plus the same PS5/gamepad controller support —
+adapted so nothing depends on the home server's Python backend for the
+page itself.
 
 ## Files
 
 | File | What it is |
 |---|---|
 | `index.html` | The whole site (markup, styles, app logic) |
+| `get.html` | Download landing page (labelled click-to-download for the app APK; nothing auto-downloads) |
+| `setup.html` | Device setup page for the app's QR setup flow |
+| `general.m3u` / `general-epg.xml.gz` | Built-in backup channel list and guide data |
 | `sw.js` | Service worker: precaches this copy's own static assets, scope-relative so it works under any subpath |
 | `manifest.json` | Installable-web-app manifest (relative paths) |
 | `mpegts.js` | Player for the home server's live TV streams (MPEG-TS) |
@@ -25,7 +31,7 @@ Python backend for the page itself.
 | `circuit-bg.png` | Homepage Circuit theme background |
 | `icon.svg`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` | App icons |
 
-Total size ≈ 1.06 MB. There is **no server-side code** in this bundle
+Total size ≈ 2.5 MB. There is **no server-side code** in this bundle
 and nothing to build: upload the files as-is.
 
 ## How the check-in and updates work
@@ -39,7 +45,7 @@ online), the copy checks in with the home site — for two things only:
    behaviour (below). The ping can't read any data, and none is stored.
 2. **Updates** — the home site's version marker is the cache name in
    its `sw.js`: `atn-tv-shell-vN`. This copy stores the marker it was
-   built against (`HOME_SW_MARKER` in `index.html`, currently **5**).
+   built against (`HOME_SW_MARKER` in `index.html`, currently **6**).
    If the home site's marker is newer, the copy shows an
    “A newer ATN's TV site is available” banner; tapping **Update now**
    makes its service worker pull the newest files **from GitHub** (the
@@ -51,18 +57,13 @@ fetched live from the home origin (`/api/channels`, `/stream/…`,
 `/hls/…`, `/streammp4/…`) — exactly like the home site, just with the
 home address written in full.
 
-> **One companion step is needed on the home server** before the
-> GitHub copy can read home data: the home site currently sends no
-> `Access-Control-Allow-Origin` header, and browsers refuse cross-site
-> reads without it. Add CORS headers for `/sw.js`, `/api/*`,
-> `/stream/*`, `/hls/*` and `/streammp4/*` on the home site (an NPM
-> “custom locations” header or a few lines in `server.py` — a job for
-> the live site, *not* part of this bundle). Until then, from the
-> GitHub origin the version read and the OmniTuner data/streams are
-> blocked by the browser, so the copy runs on its backup channels and
-> Plex (which doesn't depend on the home server at all). The check-in
-> ping itself works either way, so “server down” is always detected
-> correctly.
+> **Home-server CORS is done** (completed and verified 2026-12-30):
+> the home site sends the `Access-Control-Allow-Origin` headers this
+> copy needs for `/sw.js`, `/api/*`, `/stream/*`, `/hls/*` and
+> `/streammp4/*`, so the GitHub copy can read the home version marker
+> and live TV data. (OmniTuner data was part of the home site only and
+> was removed from the website on 2026-12-30; it is not part of this
+> bundle.)
 
 ## When the home server is down
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ATN's TV</title><!-- app-mirror 2026-12-30: mirrors ATN's TV app v2.19.12-beta -->
+<title>ATN's TV</title><!-- app-mirror 2027-01-01: mirrors ATN's TV app v1.0 -->
 <link rel="icon" href="icon.svg">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="ATN's TV">
 <meta name="theme-color" content="#04060d">
 <style>
-  /* ATN's TV website themes — mirror the app presets (v2.19.12).
+  /* ATN's TV website themes — mirror the app presets (v1.0).
      :root defaults are Homepage Circuit, the fresh-visit default;
      JS sets data-theme on <html> from the saved choice. Unfocused
      rows/cards/panels use --panel (surface at ~80%) so the theme
@@ -60,6 +60,7 @@
            background:linear-gradient(90deg,var(--surface),var(--surface2)); position:sticky; top:0; z-index:5; }
   header h1 { margin:0; font-size:28px; letter-spacing:.5px; color:#fff; }
   header h1 span { color:var(--accent); }
+  #demobadge { flex:none; background:#f7b731; color:#221a00; font-size:12px; font-weight:800; letter-spacing:2px; padding:4px 10px; border-radius:999px; }
   #tunerinfo { margin-left:auto; color:var(--soft); font-size:14px; text-align:right; }
   #playerwrap { background:#000; }
   #stage { position:relative; max-width:1280px; margin:0 auto; aspect-ratio:16/9; background:#000; }
@@ -120,6 +121,7 @@
 <body>
 <header>
   <h1>ATN's <span>TV</span></h1>
+  <span id="demobadge" title="This website is a demo">DEMO</span>
   <button id="install" title="Install ATN TV as an app">⬇ Install app</button>
   <div id="tunerinfo">loading channels…</div>
 </header>
@@ -682,10 +684,10 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 <button data-view="home" class="on">🏠 Home</button>
 <button data-view="search">🔎 Search</button>
 <button data-view="tv">📺 TV</button>
+<button data-view="saved">★ Favorites</button>
 <button data-view="movies">🎬 Movies</button>
 <button data-view="shows">📼 Shows</button>
-<button data-view="recordings">⏺ Recordings</button>
-<button data-view="saved">★ Saved</button>
+<button data-view="recordings">⏺ Recordings (Experimental)</button>
 <button data-view="request">➕ Request</button>
 <button data-view="music">🎵 Music</button>
 <button data-view="browser">🌐 Browser</button>
@@ -711,7 +713,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 <dialog id="detaildlg"></dialog>
 <script>
 "use strict";
-/* ATN's TV website mirroring the app v2.19.12-beta (2026-12-30). TV stays public/no-login;
+/* ATN's TV website mirroring the app v1.0 (2027-01-01). TV stays public/no-login;
    Plex/Jellyfin/Seerr credentials live only in this browser's localStorage,
    defaults blank like the app. */
 const LS="atntv-app-v1";
@@ -935,7 +937,7 @@ function plexItem(m,url,token){
   const genres=(m.Genre||[]).map(g=>g.tag);
   const off=m.viewOffset?m.viewOffset/1000:0, dur=m.duration?m.duration/1000:0;
   return{title:m.title,year:m.year,rating:m.rating||m.audienceRating,
-    added:m.addedAt?m.addedAt*1000:0,genres,summary:m.summary||"",
+    added:m.addedAt?m.addedAt*1000:0,watched:m.lastViewedAt?m.lastViewedAt*1000:0,genres,summary:m.summary||"",
     poster:m.thumb?`${url}${m.thumb}?X-Plex-Token=${token}`:"",
     resume:off,progress:dur?off/dur:0,
     sub:[m.year,m.rating?"★ "+Number(m.rating).toFixed(1):"",
@@ -949,7 +951,7 @@ function plexItem(m,url,token){
       const part=(((m.Media||[])[0]||{}).Part||[])[0];
       if(part)acts.push({label:"⬇ Save file",
         fn:()=>window.open(`${url}${part.key}?download=1&X-Plex-Token=${token}`,"_blank","noopener")});
-      acts.push({label:"★ Saved",fn:()=>toggleMediaFav(m.title)});
+      acts.push({label:"★ Favorite",fn:()=>toggleMediaFav(m.title)});
       detail(m.title,
         `${esc([m.year,genres.join(", ")].filter(Boolean).join(" · "))}<br><br>${esc(m.summary||"")}`,
         acts)}};
@@ -1018,7 +1020,7 @@ function jellyItem(m){
   const isEp=m.Type==="Episode";
   const title=isEp?(m.SeriesName||m.Name):m.Name;
   return{title,year:m.ProductionYear,rating:m.CommunityRating,
-    added:m.DateCreated?Date.parse(m.DateCreated):0,genres:m.Genres||[],summary:m.Overview||"",
+    added:m.DateCreated?Date.parse(m.DateCreated):0,watched:(m.UserData&&m.UserData.LastPlayedDate)?Date.parse(m.UserData.LastPlayedDate):0,genres:m.Genres||[],summary:m.Overview||"",
     poster:m.ImageTags&&m.ImageTags.Primary?
       `${jellyBase()}/Items/${m.Id}/Images/Primary?maxHeight=400&api_key=${S.jellyToken}`:"",
     resume:pos,progress:run?pos/run:0,
@@ -1032,7 +1034,7 @@ function jellyItem(m){
       acts.push({label:pos>5?"↺ Start over":"▶ Play",fn:()=>jellyPlay(m,0)});
       acts.push({label:"⬇ Save file",
         fn:()=>window.open(`${jellyBase()}/Items/${m.Id}/File?api_key=${S.jellyToken}`,"_blank","noopener")});
-      acts.push({label:"★ Saved",fn:()=>toggleMediaFav(m.Name)});
+      acts.push({label:"★ Favorite",fn:()=>toggleMediaFav(m.Name)});
       detail(title,
         `${esc([m.ProductionYear,(m.Genres||[]).join(", ")].filter(Boolean).join(" · "))}<br><br>${esc(m.Overview||"")}`,
         acts)}};
@@ -1087,6 +1089,8 @@ async function renderLibrary(kind){
     const items=S.source==="plex"?await plexItems(kind):await jellyItems(kind);
     $id("libstatus").textContent=items.length+" titles";
     const rows=$id("librows");
+    posterRow(rows,"Recently Watched",
+      [...items].filter(i=>i.watched).sort((a,b)=>b.watched-a.watched).slice(0,20));
     posterRow(rows,"Continue Watching",
       items.filter(i=>i.progress>0.02&&i.progress<0.98).slice(0,20));
     const byAdded=[...items].sort((a,b)=>b.added-a.added);
@@ -1116,19 +1120,19 @@ async function renderLibrary(kind){
   }
 }
 async function renderRecordings(){
-  const p=$id("recpanel");p.innerHTML="<h2>Recordings</h2><p class='note'>Loading…</p>";
+  const p=$id("recpanel");p.innerHTML="<h2>Recordings (Experimental)</h2><p class='note'>Loading…</p>";
   try{
-    if(!S.jellyToken)throw new Error("Recordings come from Jellyfin DVR — sign in to Jellyfin in Settings.");
+    if(!S.jellyToken)throw new Error("Recordings (Experimental) come from a Jellyfin or Emby DVR — sign in in Settings first.");
     const d=await jellyJson(`/LiveTv/Recordings?UserId=${S.jellyUserId}&Fields=Overview,DateCreated`);
     const items=(d.Items||[]).map(m=>jellyItem(m));
-    p.innerHTML="<h2>Recordings</h2>"+(items.length?"":"<p class='note'>No recordings yet.</p>");
+    p.innerHTML="<h2>Recordings (Experimental)</h2><p class='note'>Recording isn't built into ATN's TV — it schedules through a signed-in Jellyfin or Emby DVR. If a recording is refused, the DVR is usually missing the Live TV management permission for your sign-in.</p>"+(items.length?"":"<p class='note'>No recordings yet.</p>");
     posterRow(p,"Recorded",items);
-  }catch(e){p.innerHTML=`<h2>Recordings</h2><p class="err">${esc(e.message)}</p>`}
+  }catch(e){p.innerHTML=`<h2>Recordings (Experimental)</h2><p class="err">${esc(e.message)}</p>`}
 }
 function renderSaved(){
   const p=$id("savedpanel");
   const favChans=channels.filter(c=>favs.has(c.id));
-  p.innerHTML="<h2>Saved</h2>";
+  p.innerHTML="<h2>Favorites</h2>";
   if(favChans.length){const h=document.createElement("div");h.className="rowhead";
     h.innerHTML="<h3>Favorite channels</h3>";p.appendChild(h);
     const r=document.createElement("div");r.className="posterrow";
@@ -1137,11 +1141,11 @@ function renderSaved(){
   if(S.favsMedia.length){const h=document.createElement("div");h.className="rowhead";
     h.innerHTML="<h3>Movies & shows</h3>";p.appendChild(h);
     const r=document.createElement("div");r.className="posterrow";
-    S.favsMedia.forEach(t=>r.appendChild(card({title:t,sub:"★ saved",
-      onClick:()=>detail(t,"Saved from Movies/Shows.",[{label:"Remove",fn:()=>{toggleMediaFav(t);renderSaved()}}])})));
+    S.favsMedia.forEach(t=>r.appendChild(card({title:t,sub:"★ in Favorites",
+      onClick:()=>detail(t,"Favorited from Movies/Shows.",[{label:"Remove",fn:()=>{toggleMediaFav(t);renderSaved()}}])})));
     p.appendChild(r);}
   if(!favChans.length&&!S.favsMedia.length)
-    p.innerHTML+="<p class='note'>Star a channel or save a movie/show and it lands here.</p>";
+    p.innerHTML+="<p class='note'>Star a channel or favorite a movie/show and it lands here — in the app, favorites from every tuner show up in this one list.</p>";
 }
 /* ---------- Request (Seerr discover, exclude owned — app v2.11) ---------- */
 function seerrBase(){return(S.seerrUrl||"").replace(/\/+$/,"")}
@@ -1230,14 +1234,14 @@ async function renderRequest(){
    (App tabs: General, Video, Audio, Subtitles/CC, Logins/Servers, Playback,
    Browser, Controls, VPN/Proxy, Appearance, QR Setup, About — the website
    carries the subset a browser page can honestly offer.) */
-const SITE_VERSION="2.19.12";
+const SITE_VERSION="1.0";
 let settingsTab="servers";
 function renderSettings(){
   const p=$id("settingspanel");
   const tabs=[["servers","Logins/Servers"],["playback","Playback"],
     ["appearance","Appearance"],["browser","Browser"],["about","About"]];
   p.innerHTML=`<h2>Settings</h2>
-  <p class="note">ATN's TV website · version ${SITE_VERSION}-beta — mirrors the ATN's TV app v${SITE_VERSION}-beta. Like the app: everything starts blank. Addresses and logins are stored only in this browser — never on the ATN TV server. Live TV needs no login.</p>
+  <p class="note">ATN's TV website · version ${SITE_VERSION} — mirrors the ATN's TV app v${SITE_VERSION}. Like the app: everything starts blank. Addresses and logins are stored only in this browser — never on the ATN TV server. Live TV needs no login.</p>
   <div class="settabs">${tabs.map(([id,label])=>
     `<button data-settab="${id}" class="${settingsTab===id?"on":""}">${label}</button>`).join("")}</div>
   <div id="setpage"></div>`;
@@ -1321,7 +1325,7 @@ function setAppearance(){
   const p=$id("setpage");
   const cur=document.documentElement.dataset.theme||"homepage";
   p.innerHTML=`<h3 style="color:#fff">Theme</h3>
-  <p class="note">The app's themes. New visitors start on <b>Homepage Circuit</b>, like new app installs; your choice is saved on this device. Rows, cards and panels are slightly see-through (about 80%) so the theme background shows through — the selected row stays solid, like the app.</p>
+  <p class="note">Five of the app's themes live here (the app itself has more, including Blood Web). New visitors start on <b>Homepage Circuit</b>, like new app installs; your choice is saved on this device. Rows, cards and panels are slightly see-through (about 80%) so the theme background shows through — the selected row stays solid, like the app.</p>
   <div class="toolbar" style="flex-direction:column;align-items:stretch;gap:8px">
   ${THEMES.map(([id,label,bgc,acc])=>`<button class="themebtn" data-theme-pick="${id}">
     <span class="swatch" style="background:linear-gradient(135deg,${bgc} 55%,${acc} 55%)"></span>${label}${id===cur?" ●":""}</button>`).join("")}
@@ -1332,13 +1336,13 @@ function setAppearance(){
 function setBrowserTab(){
   const p=$id("setpage");
   p.innerHTML=`<h3 style="color:#fff">Browser &amp; shields</h3>
-  <p class="note">In the app, the built-in Browser has an ad-blocking switch (Settings → Browser, on by default) and streaming sites always run unfiltered so their own players keep working. Since v2.19.12 the app no longer shows a "blocked" counter.</p>
+  <p class="note">In the app, the built-in Browser has an ad-blocking switch — the Shield (Settings → Browser, on by default) — and streaming sites always run unfiltered so their own players keep working. In v1.0 the Shield never blocks a top-level page: a page itself always opens, and the Shield only filters what's inside pages.</p>
   <p class="note">On the web there is no in-page shield to switch: streaming services open in your own browser (see the Browser section), and blocking is your browser's or an extension's job — this page never fakes a count.</p>`;
 }
 function setAbout(){
   const p=$id("setpage");
   p.innerHTML=`<h3 style="color:#fff">About</h3>
-  <p class="note">ATN's TV website — version ${SITE_VERSION}-beta.<br>
+  <p class="note">ATN's TV website — version ${SITE_VERSION}.<br>
   This site mirrors the ATN's TV Android app at the same version. Your Plex, Jellyfin and Seerr logins live only in this browser.</p>
   <p class="note" id="homestatus">Home server: checking…</p>
   <p class="note">This is the standalone copy hosted on GitHub: it runs from its own cached files and only checks in with the home site for live TV data and site updates. If the home server is down, live TV switches to the built-in backup channels and Plex keeps working from your own sign-in.</p>
@@ -1481,10 +1485,10 @@ cushionTarget=function(c){
   return Math.min(35,Math.max(base,(c&&cushionMap[c.id])||base));
 };
 
-/* ============ v2.19.12 mirror: themes, What's New, Home/Music/Browser/Downloads ============ */
+/* ============ v1.0 mirror: themes, What's New, Home/Music/Browser/Downloads ============ */
 const THEMES=[
   ["homepage","Homepage Circuit","#04060d","#59b7ff"],
-  ["atn-blue","ATN Blue (Recommended)","#060d24","#59b7ff"],
+  ["atn-blue","ATN Blue","#060d24","#59b7ff"],
   ["dark-grey","Dark Grey","#111111","#d6d6d6"],
   ["scaly","Dark Grey Scales (Texture)","#0c0c0c","#d6d6d6"],
   ["black-red","Black & Red","#000000","#ff2626"]];
@@ -1504,14 +1508,15 @@ function applyTheme(id){
 })();
 /* What's New — one-time per version, like the app (.12). */
 function whatsNewHtml(){
-  return `<b>ATN's TV v${SITE_VERSION}-beta — the website now mirrors the app:</b><br><br>
-  • This website was rebuilt to match the app: same sections (Home, Search, TV, Movies, Shows, Recordings, Saved, Request, Music, Browser, Downloads, Settings) and the same five themes.<br>
+  return `<b>ATN's TV v${SITE_VERSION} — the first official release, and this website now mirrors the app at v1.0:</b><br><br>
+  • <b>Saved is now Favorites</b>, and it sits directly under TV — same name, same place as the app. In the app, favorites from every tuner now live in one list; here, your starred channels and favorited movies/shows land in the same place.<br>
+  • <b>Recordings is now "Recordings (Experimental)"</b> — recording isn't built into ATN's TV; it schedules through a signed-in Jellyfin or Emby DVR, and the label now says so, like the app.<br>
+  • <b>Recently Watched:</b> Movies and Shows now open with your most recently watched titles from that server at the very top, like the app.<br>
+  • In the app: YouTube gained a <b>Fix picture</b> button for videos that play sound with a black picture; every account in Settings has a <b>Log out</b> button under its login; the music services open in their mobile view; and scrolling is one smooth motion everywhere.<br>
   • New visitors start on the Homepage Circuit theme, like new app installs. Rows, cards and panels are slightly see-through so the background shows through.<br>
   • Resume from anywhere: movies and episodes pick up where you left off — from the library rows, the detail screen, or Continue Watching — and your place is reported back to Plex/Jellyfin as you watch.<br>
-  • When a movie or episode ends, the player closes itself; the next episode starts automatically.<br>
-  • Streaming is browser-only now: services open in your browser with your own login (see the Browser section). Music's Spotify row works the same way.<br>
-  • Settings are tabbed like the app, and show the real version. The browser shield no longer shows a blocked count — same as the app.<br>
-  • Plex now tries your home (local) server address first, falling back to the public one.`;
+  • Streaming is browser-only: services open in your browser with your own login (see the Browser section). Music's services work the same way.<br>
+  • Plex tries your home (local) server address first, falling back to the public one.`;
 }
 function openWhatsNew(){
   detail("What's New",whatsNewHtml(),[{label:"Got it",fn:()=>{}}]);
@@ -1583,13 +1588,16 @@ async function renderHome(){
 async function renderMusic(){
   const p=$id("musicpanel");
   p.innerHTML=`<h2>Music</h2>
-  <div class="rowhead"><h3>Spotify</h3></div>
-  <p class="note">Spotify Web Player, opened in the Browser — sign in with your own account (Premium/DRM limits may apply).</p>
-  <div class="toolbar"><button id="spotifyopen">🎵 Open Spotify</button></div>
+  <div class="rowhead"><h3>Services</h3></div>
+  <p class="note">The same music services as the app's Music tab. Each opens in your browser — sign in with your own account (Premium/DRM limits may apply). In the app, these services open in their mobile view by default.</p>
+  <div class="toolbar"><button id="spotifyopen">🎵 Spotify</button><button id="applemusicopen">🍎 Apple Music</button><button id="pandoraopen">📻 Pandora</button><button id="soundcloudopen">☁ SoundCloud</button></div>
   <div class="toolbar"><input id="musicq" class="textin" placeholder="Search your music…">
   <button id="musicgo">Search</button></div>
   <div id="musicrows"></div>`;
   $id("spotifyopen").onclick=()=>window.open("https://open.spotify.com","_blank","noopener");
+  $id("applemusicopen").onclick=()=>window.open("https://music.apple.com","_blank","noopener");
+  $id("pandoraopen").onclick=()=>window.open("https://www.pandora.com","_blank","noopener");
+  $id("soundcloudopen").onclick=()=>window.open("https://soundcloud.com","_blank","noopener");
   const run=async()=>{
     const q=$id("musicq").value.trim(), box=$id("musicrows");
     box.innerHTML="<p class='note'>Searching…</p>";
@@ -1659,7 +1667,7 @@ function renderBrowser(){
     ["Paramount+","https://www.paramountplus.com"],["Hulu","https://www.hulu.com"],
     ["Spotify","https://open.spotify.com"]];
   p.innerHTML=`<h2>Browser</h2>
-  <p class="note">Streaming is browser-only, like the app since v2.19.10: there are no built-in service tabs. Each service opens in your own browser, with your own login, in the service's own player — nothing is copied, downloaded or recorded here, and no credentials pass through this page. (Streaming sites refuse to be framed inside another page, so they open in a new tab.)</p>
+  <p class="note">Streaming is browser-only, like the app: there are no built-in service tabs. Each service opens in your own browser, with your own login, in the service's own player — nothing is copied, downloaded or recorded here, and no credentials pass through this page. (Streaming sites refuse to be framed inside another page, so they open in a new tab.)</p>
   <div class="toolbar"><input id="browserurl" class="textin" placeholder="Type or paste a web address…">
   <button id="browsergo">Open</button></div>
   <div class="rowhead"><h3>Services</h3></div>

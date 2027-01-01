@@ -12,7 +12,7 @@
 //
 // Republishing: bump CACHE (atn-tv-gh-vN) whenever the bundle changes,
 // together with HOME_SW_MARKER in index.html if the home site moved.
-const CACHE = "atn-tv-gh-v1";
+const CACHE = "atn-tv-gh-v2";
 const SCOPE = self.registration.scope;
 const A = p => new URL(p, SCOPE).toString();
 const SHELL = ["", "index.html", "icon.svg", "icon-192.png",
