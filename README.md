@@ -1,10 +1,12 @@
 # ATN's TV
 
-ATN's TV is an all-in-one media hub application for Android TV and Fire TV — with Plex and Jellyfin integration, Spotify integration, live TV tuner integration, and more.
+ATN's TV is an all-in-one media hub application with Plex, Jellyfin integration, Spotify integration, live TV tuner integration and more.
 
-ATN's TV is not affiliated with Plex, Jellyfin, or any streaming service.
+ATN's TV is not affiliated with Plex, Jellyfin, Emby, Seerr or any streaming service or channel owner; all trademarks belong to their owners.
 
-Users are responsible for any sources they add themselves.
+Users are responsible for any sources they add themselves, including their own M3U playlists.
+
+**Current version: v1.0** — the first official, non-beta release.
 
 
 ![Live TV guide](screenshots/tv-guide.png)
@@ -14,15 +16,30 @@ Users are responsible for any sources they add themselves.
 ![Settings](screenshots/settings.png)
 
 
+## What's in the app (v1.0)
+
+- **Live TV** from the built-in **Public Tuners** and **Publicly Available Services** channel lists (public domain / publicly available sources), plus your own M3U playlists.
+- **Favorites** — favorite a channel in any tuner and it stays in one Favorites list, directly under TV on the rail (this replaces the old "Saved").
+- **Movies & Shows that mirror your servers** — Plex, Jellyfin and Emby each show their own sections in their own order, with a per-server **Recently Watched** row at the very top.
+- **YouTube "Fix picture"** — if a video plays sound with a black picture, one tap steps the quality up until the picture comes back.
+- **Music** — Spotify, Apple Music, Pandora and SoundCloud, opening in their mobile view.
+- **Recordings (Experimental)** — recording isn't built in; it schedules through a signed-in Jellyfin or Emby DVR, and the app explains a refused recording in plain words.
+- **Shield** — the built-in Browser's ad/tracker shield never blocks a top-level page.
+- **Log out buttons** for all six accounts (Plex, Jellyfin, Emby, Seerr, Kavita, Audiobookshelf) in Settings → Logins/Servers.
+- **14 themes**, including Blood Web, plus a What's New screen after updates.
+- **Requests** through your own Seerr/Overseerr server, and a Downloads section.
+
+ATN's TV is a player only — it hosts no content. The built-in channel lists use publicly available / public domain sources; anything you add yourself is your own responsibility. ATN's TV is MIT-licensed; it uses libVLC under the LGPL as its backup player.
+
 ## Download
 
 **Fire TV / Android TV:** install with the **Downloader** app — enter this code:
 
 ## 2029371
 
-That code always fetches the latest version of ATN's TV.
+That code opens the ATN's TV download page — tap the download button there and the install starts. The page shows the file name, version, size and SHA-256 before anything downloads.
 
-**Android phone / tablet:** open https://4atnshomies-creator.github.io/atns-tv/get.html in your browser to download the app, then open the downloaded file and tap **Install** — Android will ask you to allow installs from your browser the first time.
+**Android phone / tablet:** open https://4atnshomies-creator.github.io/atns-tv/get.html in your browser and tap the download button there, then open the downloaded file and tap **Install** — Android will ask you to allow installs from your browser the first time.
 
 Latest release: https://github.com/4atnshomies-creator/atns-tv/releases/latest
 
