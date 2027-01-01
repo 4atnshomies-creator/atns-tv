@@ -1,6 +1,7 @@
 {
-  "versionCode": 44,
-  "versionName": "2.19.21-beta",
-  "apkUrl": "https://github.com/4atnshomies-creator/atns-tv/releases/download/v2.19.21-beta/ATN-TV-v2.19.21-beta.apk",
-  "sha256": "1c5eaac2dfb3e04e133587f4e2ce387c2426da05e615f0cfba049c4a189a2721"
+  "versionCode": 49,
+  "versionName": "1.0",
+  "apkUrl": "https://github.com/4atnshomies-creator/atns-tv/releases/download/v1.0/ATN-TV-v1.0.apk",
+  "sha256": "e8992bacceea462a96b9b44ef76b652bc61f990d9983247b9a7e147c30fe233e",
+  "releaseNotesUrl": "https://github.com/4atnshomies-creator/atns-tv/releases/tag/v1.0"
 }
