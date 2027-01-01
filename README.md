@@ -7,12 +7,25 @@ ATN's TV is not affiliated with Plex, Jellyfin, or any streaming service.
 Users are responsible for any sources they add themselves.
 
 
-
 ![Live TV guide](screenshots/tv-guide.png)
 
 ![Movies](screenshots/movies.png)
 
 ![Settings](screenshots/settings.png)
+
+
+## Download
+
+**Fire TV / Android TV:** install with the **Downloader** app — enter this code:
+
+## 2029371
+
+That code always fetches the latest version of ATN's TV.
+
+**Android phone / tablet:** open https://4atnshomies-creator.github.io/atns-tv/get.html in your browser to download the app, then open the downloaded file and tap **Install** — Android will ask you to allow installs from your browser the first time.
+
+Latest release: https://github.com/4atnshomies-creator/atns-tv/releases/latest
+
 
 ## Support
 
